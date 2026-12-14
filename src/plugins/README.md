@@ -249,7 +249,7 @@ Example:
             // Get value of `<div id="impress" data-plugina-foo="...">`
             var foo = data.pluginaFoo;
             // ...
-        }
+        } );
     })(document, window);
 
 
@@ -270,6 +270,39 @@ like this:
 
     <div id="impress" data-plugina-foo="5" data-plugina-bar="auto" >
 
+
+### Cleaning up when a presentation is torn down
+
+An editor can call `api.tear()` and then initialize the presentation again on
+the same page. A plugin that adds a button or listens for events on each
+`impress:init` can end up with duplicate buttons or handle each event twice.
+
+Register the `impress:init` listener once, as above, so it can run again on the
+next initialization. Inside the listener, use the presentation's
+[garbage collector](../lib/gc.js) to track what the plugin adds. For example,
+this plugin displays the id of the current step:
+
+    document.addEventListener( "impress:init", function( event ) {
+        var gc = event.detail.api.lib.gc;
+        var label = document.createElement( "span" );
+        label.className = "current-step";
+        gc.appendChild( document.body, label );
+
+        gc.addEventListener( event.target, "impress:stepenter", function( stepEvent ) {
+            label.textContent = stepEvent.target.id;
+        } );
+    } );
+
+`gc.appendChild` and `gc.addEventListener` do the work of the corresponding
+DOM methods and register the new element and listener for removal on
+`api.tear()`. If your plugin has already inserted an element or attached a
+listener, register it with `gc.pushElement( element )` or
+`gc.pushEventListener( target, type, listener )` instead. Pass the same
+listener function you attached.
+
+For other cleanup, such as stopping a timer, register a callback with
+`gc.pushCallback( function() { window.clearInterval( timer ); } )`.
+Callbacks run before the elements and listeners are removed.
 
 ### Pre-init plugins
 
