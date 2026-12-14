@@ -87,6 +87,31 @@ QUnit.test( "Initialize Impress.js", function( assert ) {
 
 } );
 
+QUnit.test( "Resize uses the active step inside the presentation", function( assert ) {
+  var done = assert.async();
+  loadIframe( "test/non_default.html", assert, function() {
+    initPresentation( assert, function() {
+      var iframe = document.getElementById( "presentation-iframe" );
+      var doc = iframe.contentDocument;
+      var win = iframe.contentWindow;
+      var root = doc.getElementById( "non-default-id" );
+      var outside = doc.createElement( "div" );
+      var api = win.impress( root.id );
+      var goto = api.goto;
+
+      outside.className = "step active";
+      root.parentNode.insertBefore( outside, root );
+      api.goto = function( step ) {
+        api.goto = goto;
+        assert.strictEqual( step, doc.getElementById( "step-1" ),
+                            "Resize ignores matching elements outside the root." );
+        done();
+      };
+      win.dispatchEvent( new win.Event( "resize" ) );
+    }, "non-default-id" );
+  } );
+} );
+
 QUnit.test( "Non default root id, API tests", function( assert ) {
   console.log( "Begin api test" );
   var done = assert.async();
