@@ -4470,12 +4470,13 @@
     // Wait for impress.js to be initialized
     document.addEventListener( "impress:init", function( event ) {
         var api = event.detail.api;
+        var root = event.target;
 
         // Rescale presentation when window is resized
         api.lib.gc.addEventListener( window, "resize", api.lib.util.throttle( function() {
 
             // Force going to active step again, to trigger rescaling
-            api.goto( document.querySelector( ".step.active" ), 500 );
+            api.goto( root.querySelector( ".step.active" ), 500 );
         }, 250 ), false );
     }, false );
 
